@@ -27,7 +27,10 @@ spec:
       labels:
         {{- include "sso.selectorLabelsMemcached" . | nindent 8 }}
     spec:
-      # memcached does not talk to the Kubernetes API
+      # memcached does not talk to the Kubernetes API. The name is set explicitly: the Bitnami subchart used its
+      # own ServiceAccount, and without a value here an upgrade keeps that name (through the deprecated field
+      # serviceAccount), so no pod can be created once that ServiceAccount is gone.
+      serviceAccountName: default
       automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.memcached.podSecurityContext | nindent 8 }}
