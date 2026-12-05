@@ -246,8 +246,32 @@ media:
     tls: {}
     annotations: {}
 
+# Cache of the app (Django CACHES), reached at <release>-memcached:11211. Set CACHES_LOCATION to that address.
+# The official image runs as the user memcache (11211) and needs no writable file system.
 memcached:
   enabled: true
+  image:
+    repository: memcached
+    tag: 1.6.46-alpine
+    pullPolicy: IfNotPresent
+  # memory for the cached items in megabytes (memcached -m)
+  memoryMB: 64
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 11211
+    runAsGroup: 11211
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  resources: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
 
 # Resources of the containers of the CronJobs below; a job overrides them with its own "resources".
 jobResources: {}

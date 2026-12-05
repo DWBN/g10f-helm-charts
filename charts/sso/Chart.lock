@@ -1,6 +1,0 @@
-dependencies:
-- name: memcached
-  repository: https://charts.bitnami.com/bitnami
-  version: 7.9.7
-digest: sha256:5cec58dc5d3efbe84ab04dfc7b3e271c40782972480be2cb8e849a6008ecdabe
-generated: "2025-08-18T22:33:36.683440128+02:00"

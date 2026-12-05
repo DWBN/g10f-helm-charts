@@ -1,0 +1,69 @@
+{{- if .Values.memcached.enabled -}}
+{{- /*
+  Until chart 1.4.0 memcached came from the Bitnami subchart, whose image settings (memcached.image.registry,
+  bitnami/... images) do not work here. Stop with a message instead of starting an image with the wrong
+  command; Argo CD then keeps the running memcached until the values are updated.
+*/ -}}
+{{- if or .Values.memcached.image.registry (contains "bitnami" .Values.memcached.image.repository) }}
+{{- fail "memcached: the Bitnami subchart was replaced by the official memcached image in chart 1.5.0. Remove memcached.image.registry and set memcached.image.repository and memcached.image.tag to the official image (see the chart README)." }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Same name and selector as the former Bitnami subchart, so an upgrade changes the Deployment in place and
+  # CACHES_LOCATION (<release>-memcached:11211) stays valid.
+  name: {{ .Release.Name }}-memcached
+  labels:
+    {{- include "sso.selectorLabelsMemcached" . | nindent 4 }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ include "sso.chart" . }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "sso.selectorLabelsMemcached" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sso.selectorLabelsMemcached" . | nindent 8 }}
+    spec:
+      # memcached does not talk to the Kubernetes API
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.memcached.podSecurityContext | nindent 8 }}
+      containers:
+        - name: memcached
+          securityContext:
+            {{- toYaml .Values.memcached.securityContext | nindent 12 }}
+          image: "{{ .Values.memcached.image.repository }}:{{ .Values.memcached.image.tag }}"
+          imagePullPolicy: {{ .Values.memcached.image.pullPolicy }}
+          # -m: memory for the cached items in megabytes
+          args: [ "memcached", "-m", "{{ .Values.memcached.memoryMB }}" ]
+          ports:
+            - name: memcache
+              containerPort: 11211
+          livenessProbe:
+            tcpSocket:
+              port: memcache
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          readinessProbe:
+            tcpSocket:
+              port: memcache
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.memcached.resources | nindent 12 }}
+      {{- with .Values.memcached.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.memcached.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.memcached.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

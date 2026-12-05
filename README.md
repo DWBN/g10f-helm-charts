@@ -73,6 +73,30 @@ media:
 The CronJob pods carry the label `app.kubernetes.io/name: <chart name>-job` (not the backend's selector labels), so a
 NetworkPolicy can select them separately.
 
+## memcached in the sso chart (since 1.5.0)
+
+Up to 1.4.0 the sso chart pulled memcached in as the Bitnami subchart. Since 1.5.0 it has its own Deployment and
+Service with the official `memcached` image, under the same name (`<release>-memcached`, port 11211) and the same
+selector labels (`app.kubernetes.io/name: memcached`, `app.kubernetes.io/instance: <release>`), so `CACHES_LOCATION`
+and NetworkPolicies stay valid and the upgrade replaces the running Deployment in place. The cache starts empty once.
+With the default values it runs under Pod Security `restricted` (official image, user 11211, read-only file system).
+
+Values from the Bitnami subchart have to be changed before the upgrade; the chart stops with an error while
+`memcached.image.registry` is set or the image is a Bitnami one:
+
+```yaml
+memcached:
+  enabled: true
+  image:
+    repository: memcached     # or a mirror such as public.ecr.aws/docker/library/memcached
+    tag: <version>-alpine
+  memoryMB: 64
+  resources: {}
+```
+
+`global.security.allowInsecureImages`, `resourcesPreset` and `networkPolicy` were only read by the Bitnami subchart
+and can be removed. The subchart's ServiceAccount, PodDisruptionBudget and NetworkPolicy are no longer rendered.
+
 ## Releasing a chart
 
 1. Change the chart and raise `version` in its `Chart.yaml` (and `appVersion` when the default image changes).

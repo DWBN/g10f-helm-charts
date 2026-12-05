@@ -28,10 +28,6 @@ jobs:
         with:
           version: v3.10.0
 
-      - name: Add dependency chart repos
-        run: |
-          helm repo add bitnami https://charts.bitnami.com/bitnami
-
       - name: Warn about changed charts without a new version
         run: |
           for chart_yaml in charts/*/Chart.yaml; do

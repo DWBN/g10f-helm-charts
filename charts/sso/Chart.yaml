@@ -6,11 +6,6 @@ maintainers:
     email: mail@gunnar-scherf.de
     url: https://gunnar-scherf.de
 type: application
-version: 1.4.0
+version: 1.5.0
 appVersion: 5.2.3
 icon: https://sso.g10f.de/apple-touch-icon.png
-dependencies:
-  - name: memcached
-    version: 7.9.7
-    repository: https://charts.bitnami.com/bitnami
-    condition: memcached.enabled

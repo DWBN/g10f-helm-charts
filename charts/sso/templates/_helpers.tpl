@@ -105,3 +105,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/name: {{ include "sso.name" . }}-messaging
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/*
+memcached keeps the labels of the former Bitnami subchart: a Deployment's selector cannot be changed, and
+network policies select the pod by app.kubernetes.io/name: memcached.
+*/}}
+{{- define "sso.selectorLabelsMemcached" -}}
+app.kubernetes.io/name: memcached
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
